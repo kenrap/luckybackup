@@ -33,7 +33,7 @@ Display a dialog. Adds a new or modifies an existing operation
 
 #include <QSignalMapper>
 #include <QCompleter>
-#include <QDirModel>
+#include <QFileSystemModel>
 #include <QFileDialog>
 
 #include "global.h"
@@ -221,7 +221,9 @@ modifyDialog::modifyDialog (int ItemNo, QDialog *parent) : QDialog (parent)
 
     //initialize a completer for the lineEdits
     QCompleter *completer = new QCompleter(this);
-    completer                       -> setModel(new QDirModel(completer));
+    QFileSystemModel *dirModel = new QFileSystemModel(completer);
+    dirModel                        -> setRootPath("/");
+    completer                       -> setModel(dirModel);
     uiM.lineEdit_source             -> setCompleter(completer);
     uiM.lineEdit_destination        -> setCompleter(completer);
     uiM.lineEdit_excludeAdd         -> setCompleter(completer);

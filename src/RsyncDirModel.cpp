@@ -128,7 +128,7 @@ QModelIndex RsyncDirModel::index(const QString& path) const
         path2.remove(0, rootPath.length());
 
     // Break the path name into directory/file names.
-    QStringList comps = path2.split("/", QString::SkipEmptyParts);
+    QStringList comps = path2.split("/", Qt::SkipEmptyParts);
     
     // Scan entries and look for the path
     QList<RsyncEntry*> entryList = d->topLevelEntries;

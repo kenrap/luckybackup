@@ -29,6 +29,8 @@
 
 #include <QProcess>
 #include <QTextStream>
+#include <QLocale>
+#include <QRandomGenerator>
 
 #include "global.h"
 #include "operationClass.h"
@@ -116,11 +118,11 @@ void commandline::rsyncIT()
         {
             setAppDir(Operation[currentOperation] -> GetLuckyBackupDir());
             /* disable vss until...
-            pipeVssFile =  new QFile(Operation[currentOperation] -> GetTempPath()+SLASH+"qt_tempvss"+QString::number(qrand() % (999998) + 1));
+            pipeVssFile =  new QFile(Operation[currentOperation] -> GetTempPath()+SLASH+"qt_tempvss"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1));
             if (pipeVssFile->open(QIODevice::ReadWrite)){
                 pipeVssFile->close();
             }
-            pipeVssErrFile =  new QFile(Operation[currentOperation] -> GetTempPath()+SLASH+"qt_tempvsserr"+QString::number(qrand() % (999998) + 1));
+            pipeVssErrFile =  new QFile(Operation[currentOperation] -> GetTempPath()+SLASH+"qt_tempvsserr"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1));
             if (pipeVssErrFile->open(QIODevice::ReadWrite)){
                 pipeVssErrFile->close();
             }*/
@@ -890,7 +892,7 @@ void commandline::rsyncIT()
 void commandline::thats_all()
 {
     cout << "============================================================================================\n";
-    cout << "			" << QDateTime::currentDateTime().toString(Qt::SystemLocaleLongDate).toStdString() << "\n";
+    cout << "			" << QLocale(QLocale::system()).toString(QDateTime::currentDateTime().date(), QLocale::FormatType::LongFormat).toStdString() << "\n";
     cout <<  "			Syncing and backing up is finished";
     if (DryRun)
         cout << "  (simulation mode)";

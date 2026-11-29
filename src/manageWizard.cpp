@@ -31,7 +31,6 @@ last modified      : 22 May 2016
 #include <QCloseEvent>
 #include <QFileDialog>
 #include <QProcess>
-#include <QTextCodec>
 
 #include "global.h"
 #include "operationClass.h"
@@ -347,9 +346,8 @@ void manageWizard::abortAction()
 void manageWizard::appendCommandOutput()
 {
     //update textBrowser ------------------------------------------------------------------------------------------------------
-    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
-    outputString = codec->toUnicode(commandProcess -> readAllStandardOutput());
-    outputError = codec->toUnicode(commandProcess -> readAllStandardError());
+    outputString = QString::fromUtf8(commandProcess -> readAllStandardOutput());
+    outputError = QString::fromUtf8(commandProcess -> readAllStandardError());
 
     uiW.actionView->append(outputString);
     logFileUpdate("rsync-standard", outputString, 0);

@@ -33,7 +33,7 @@ QDirDialog::QDirDialog( const QString& extension,
                         const char* name, 
                         QFileDialog::FileMode mode,
                         bool modal )
-  : QFileDialog( parent, QString::null, dirName),
+  : QFileDialog( parent, QString{}, dirName),
     extension_( extension ) {
 
   if(name)

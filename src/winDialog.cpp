@@ -32,7 +32,7 @@ last modified      : 22 May 2016
 #include "winDialog.h"
 
 #include <QSignalMapper>
-#include <QDirModel>
+#include <QFileSystemModel>
 #include <QCompleter>
 #include <QCloseEvent>
 
@@ -98,7 +98,9 @@ winDialog::winDialog (QWidget *parent) : QDialog (parent)
     
     //initialize a completer for the lineEdits
     QCompleter *completer = new QCompleter(this);
-    completer                       -> setModel(new QDirModel(completer));
+    QFileSystemModel *dirModel = new QFileSystemModel(completer);
+    dirModel                        -> setRootPath("/");
+    completer                       -> setModel(dirModel);
     uiD.lineEdit_rsyncPath          -> setCompleter(completer);
     uiD.lineEdit_sshPath            -> setCompleter(completer);
     uiD.lineEdit_cygpath            -> setCompleter(completer);

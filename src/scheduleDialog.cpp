@@ -33,7 +33,6 @@ last modified      : 22 May 2016
 #include "scheduleDialog.h"
 
 #include <QTextStream>
-#include <QTextCodec>
 #include <QMessageBox>
 #include <QProcess>
 
@@ -888,8 +887,7 @@ void scheduleDialog::createCron()
 //appends the user's crontab to a QString
 void scheduleDialog::appendCrontabOutput()
 {
-    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
-    CronTab = codec->toUnicode(cronProcess -> readAllStandardOutput());
+    CronTab = QString::fromUtf8(cronProcess -> readAllStandardOutput());
     //CronTab = QString(cronProcess -> readAllStandardOutput());
 }
 

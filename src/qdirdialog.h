@@ -65,12 +65,12 @@ public:
   QDirDialog( const QString& extension, 
               const QString& dirName, QWidget* parent = 0,
               const char* name = 0,
-              QFileDialog::FileMode mode = QFileDialog::DirectoryOnly,
+              QFileDialog::FileMode mode = QFileDialog::Directory,
               bool modal = false );
   QDirDialog( const QString& extension, 
               QWidget* parent = 0,
               const char* name = 0,
-              QFileDialog::FileMode mode = QFileDialog::DirectoryOnly,
+              QFileDialog::FileMode mode = QFileDialog::Directory,
               bool modal = false );
 
   QString selectedDirectory() const { return selected_directory_; }

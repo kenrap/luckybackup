@@ -37,6 +37,8 @@ using namespace std;
 #include <QTemporaryFile>
 #include <QTextStream>
 #include <QVariant>
+#include <QLocale>
+#include <QRandomGenerator>
 
 #include "operationClass.h"
 
@@ -2269,7 +2271,7 @@ QString sendEmailNow (bool testEmail)
     
     // Calculate arguments and command used from variables ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     //QString emailArgs = emailCommand;   emailArgs.remove(emailCommandExec);
-    QStringList emailArgsExec = emailArguments.split(" ",QString::SkipEmptyParts);
+    QStringList emailArgsExec = emailArguments.split(" ",Qt::SkipEmptyParts);
     
     // Body & Subject might contain other args inside them. So,replace first ~~~~~~~~~~~
     emailArgsExec.replaceInStrings("%s",emailSubject);          // %s subject
@@ -2355,7 +2357,7 @@ QString sendEmailNow (bool testEmail)
     }
     
     // %d  Current Date
-    QString argDate = QDate::currentDate().toString(Qt::DefaultLocaleLongDate);
+    QString argDate = QLocale().toString(QDate::currentDate(), QLocale::FormatType::LongFormat);
     emailArgsExec.replaceInStrings("%d",argDate);
     
     // %i  Current Time
@@ -2428,7 +2430,7 @@ void setTextMessages (QString source,QString dest,bool remoteSource,bool remoteD
     // useful variables
     QString currentOpNameCLI = QString((Operation[currentOperation] -> GetName())).toUtf8();
     int lastErrors = Operation[currentOperation] -> GetLastExecutionErrors();
-    QString lastTimeReadable = (Operation[currentOperation] -> GetLastExecutionTime()).toString(Qt::DefaultLocaleLongDate);
+    QString lastTimeReadable = QLocale().toString((Operation[currentOperation] -> GetLastExecutionTime()).date(), QLocale::FormatType::LongFormat);
     QString lastTime = (Operation[currentOperation] -> GetLastExecutionTime()).toString();
     //QString taskDescriptionCLI = QString((Operation[currentOperation] -> GetDescription())).toUtf8();
     QString taskDescription = Operation[currentOperation] -> GetDescription();
@@ -2524,8 +2526,8 @@ void setTextMessages (QString source,QString dest,bool remoteSource,bool remoteD
             QString diskSpaceString = diskSpace->readAllStandardOutput();
             if (diskSpaceString.contains("Avail"))
             {
-                QStringList diskLines = diskSpaceString.split( "\n", QString::SkipEmptyParts );
-                QStringList diskFields = diskLines[1].split(" ", QString::SkipEmptyParts );
+                QStringList diskLines = diskSpaceString.split( "\n", Qt::SkipEmptyParts );
+                QStringList diskFields = diskLines[1].split(" ", Qt::SkipEmptyParts );
                 CheckedData.append(" (" + diskFields[3] +" " + QObject::tr("free", "as in free disk space")  + ")");
             }
         }
@@ -2700,7 +2702,7 @@ QString createWinMkdirCommand(QString tempPath,bool vss,QStringList rsyncArgs,bo
       //return createWinRsyncCommand(tempPath,vss,rsyncArgs,logGui);
       QString logstring="";
       //QFile command1(tempPath+"\\l1qt_temp"+QString::number(qrand() % (999998) + 1) +".bat");
-      QFile command2(tempPath+"l2qt_temp"+QString::number(qrand() % (999998) + 1) +".bat");
+      QFile command2(tempPath+"l2qt_temp"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1) +".bat");
       //QTemporaryFile setvar(tempPath+"\\qt_tempXXXXXX.bat");
       QString dest=rsyncArgs.takeLast();
       QString source=rsyncArgs.takeLast();
@@ -2766,8 +2768,8 @@ QString createWinRsyncCommand(QString tempPath,bool vss,QStringList rsyncArgs,bo
     
 //  showOnlyErrors = ui.checkBox_onlyShowErrors -> isChecked();
     QString logstring="";
-    QFile command1(tempPath+SLASH+"l1qt_temp"+QString::number(qrand() % (999998) + 1) +".bat");
-    QFile command2(tempPath+SLASH+"l2qt_temp"+QString::number(qrand() % (999998) + 1) +".bat");
+    QFile command1(tempPath+SLASH+"l1qt_temp"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1) +".bat");
+    QFile command2(tempPath+SLASH+"l2qt_temp"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1) +".bat");
     QTemporaryFile setvar(tempPath+SLASH+"qt_tempXXXXXX.bat");
     QString dest=rsyncArgs.takeLast();
     QString source=rsyncArgs.takeLast();

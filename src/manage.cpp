@@ -29,7 +29,7 @@
 #include "manage.h"
 
 #include <QCloseEvent>
-#include <QDirModel>
+#include <QFileSystemModel>
 
 #include "RsyncDirModel.h"
 #include "calcDiffThread.h"
@@ -199,7 +199,7 @@ void manageDialog::fixGui()
     
     // set the model of the treebrowsers (source & destination) sort by name & refresh to use new source & dest
     //destination
-    QDirModel *d_model = new QDirModel;
+    QFileSystemModel *d_model = new QFileSystemModel;
     
     //d_model -> setFilter(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden);
     //d_model -> setSorting(QDir::Name | QDir::DirsFirst | QDir::IgnoreCase | QDir::LocaleAware);
@@ -213,7 +213,7 @@ void manageDialog::fixGui()
         //uiG.treeView_browser -> setRootIndex(d_model->index(dest));
     
     //source
-    QDirModel *s_model = new QDirModel;
+    QFileSystemModel *s_model = new QFileSystemModel;
     
     //s_model -> setFilter(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden);
     //s_model -> setSorting(QDir::Name | QDir::DirsFirst | QDir::IgnoreCase | QDir::LocaleAware);
@@ -303,7 +303,7 @@ void manageDialog::fixGui()
     else
     {
         s_model -> setFilter(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden);
-        s_model -> setSorting(QDir::Name | QDir::DirsFirst | QDir::IgnoreCase | QDir::LocaleAware);
+        // QDirModel::setSorting() was removed in Qt6. QFileSystemModel has no equivalent
         uiG.treeView_source    -> setModel(s_model);
         uiG.treeView_source    -> sortByColumn (0, Qt::AscendingOrder);
         uiG.treeView_source    -> setRootIndex(s_model->index(source));
@@ -367,7 +367,7 @@ void manageDialog::fixGui()
         //else
         
         d_model -> setFilter(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden);
-        d_model -> setSorting(QDir::Name | QDir::DirsFirst | QDir::IgnoreCase | QDir::LocaleAware);
+        // QDirModel::setSorting() was removed in Qt6. QFileSystemModel has no equivalent
 
         uiG.treeView_browser -> setModel(d_model);
         uiG.treeView_browser -> sortByColumn (0, Qt::AscendingOrder);

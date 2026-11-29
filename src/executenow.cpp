@@ -34,9 +34,11 @@ using namespace std;
 #include <math.h>       // pow
 
 #include <QProcess>
-#include <QTextCodec>
+#include <QRandomGenerator>
 #include <QTextStream>
 #include <QTime>
+#include <QElapsedTimer>
+#include <QLocale>
 #include <QToolBar>
 
 #include "global.h"
@@ -44,7 +46,7 @@ using namespace std;
 #include "operationClass.h"
 
 QProcess *syncProcess;
-QTime StartTime(0,0,0,0);	//find out elapsed time from these;
+QElapsedTimer StartTime;	//find out elapsed time from these;
 
 // executeNOW=================================================================================================
 // executes rsync (& other commands )and displays progress.
@@ -118,14 +120,14 @@ void luckyBackupWindow::executeNOW ()
     {
       vssTimer= new QTimer(this);
 
-        pipeVssFile =  new QFile(tempDirPath+SLASH+"qt_tempvss"+QString::number(qrand() % (999998) + 1));
+        pipeVssFile =  new QFile(tempDirPath+SLASH+"qt_tempvss"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1));
         if (pipeVssFile->open(QIODevice::ReadWrite))
         {
             pipeVssFile->close();
 //            if (pipeVssFile->open(QIODevice::ReadOnly | QIODevice::Text))
 //              connect(pipeVssFile,SIGNAL(readyRead()),this,SLOT(appendRsyncVssOutput()));
         }
-        pipeVssErrFile =  new QFile(tempDirPath+SLASH+"qt_tempvsserr"+QString::number(qrand() % (999998) + 1));
+        pipeVssErrFile =  new QFile(tempDirPath+SLASH+"qt_tempvsserr"+QString::number(QRandomGenerator::global()->generate() % (999998) + 1));
         if (pipeVssErrFile->open(QIODevice::ReadWrite)){
             pipeVssErrFile->close();
 //            if (pipeVssErrFile->open(QIODevice::ReadOnly | QIODevice::Text))
@@ -267,7 +269,7 @@ void luckyBackupWindow::donePressed()
     
     refreshList(); //refresh the listWidget_operations
     
-    InfoData = QDateTime::currentDateTime().toString(Qt::DefaultLocaleLongDate) + "<br>" +
+    InfoData = QLocale().toString(QDateTime::currentDateTime().date(), QLocale::FormatType::LongFormat) + "<br>" +
         tr("Execution of profile","full phrase: 'Execution of profile <PROFILENAME> finished'") +
         " <b>" + profileName + "</b> " + tr("finished","full phrase: 'Execution of profile <PROFILENAME> finished'")+" !!<br>";
     if (DryRun)
@@ -1098,9 +1100,8 @@ void luckyBackupWindow::appendRsyncOutput()
     setNowDoing ();		//update Nowdoing textBrowser
     
     //update textBrowser ------------------------------------------------------------------------------------------------------
-    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
-    outputString = codec->toUnicode(syncProcess -> readAllStandardOutput());
-    outputError = codec->toUnicode(syncProcess -> readAllStandardError());
+    outputString = QString::fromUtf8(syncProcess -> readAllStandardOutput());
+    outputError = QString::fromUtf8(syncProcess -> readAllStandardError());
 
     //if (!showOnlyErrors)
     if (!ui.checkBox_onlyShowErrors -> isChecked())
@@ -1121,22 +1122,22 @@ void luckyBackupWindow::appendRsyncOutput()
     if ( (outputString.contains("to-check")) || (outputString.contains("to-chk")) )	//we will calculate how many files have been proccessed so far
     {
         //DoneToTotal_Ref & DoneToTotal_String hold a e.g. "17/84"
-        QStringRef DoneToTotal_Ref;
+        QString DoneToTotal_Ref;
         if (outputString.contains("to-check"))  // if rsync uses "to-check="
-            DoneToTotal_Ref = outputString.midRef(outputString.indexOf("check=")+6,outputString.indexOf(")")-outputString.indexOf("check=")-6);
+            DoneToTotal_Ref = outputString.mid(outputString.indexOf("check=")+6,outputString.indexOf(")")-outputString.indexOf("check=")-6);
         else                                    // if rsync uses "to-chk="
-            DoneToTotal_Ref = outputString.midRef(outputString.indexOf("o-chk=")+6,outputString.indexOf(")")-outputString.indexOf("o-chk=")-6);
-        QString DoneToTotal_String = DoneToTotal_Ref.toString();
+            DoneToTotal_Ref = outputString.mid(outputString.indexOf("o-chk=")+6,outputString.indexOf(")")-outputString.indexOf("o-chk=")-6);
+        QString DoneToTotal_String = DoneToTotal_Ref;
 
         //Total no files
-        QStringRef ref_temp = DoneToTotal_String.rightRef(DoneToTotal_String.size() - DoneToTotal_String.indexOf(SLASH) -1);
-        QString string_temp = ref_temp.toString();
+        QString ref_temp = DoneToTotal_String.right(DoneToTotal_String.size() - DoneToTotal_String.indexOf(SLASH) -1);
+        QString string_temp = ref_temp;
         progress_total = string_temp.toInt(&ok,10);
         ui.OperationProgress -> setRange(0,progress_total);	//set the range of the progressbar to the no of files to consider
 
         //No of files processed so far
-        ref_temp = DoneToTotal_String.leftRef(DoneToTotal_String.indexOf(SLASH));
-        string_temp = ref_temp.toString();
+        ref_temp = DoneToTotal_String.left(DoneToTotal_String.indexOf(SLASH));
+        string_temp = ref_temp;
         progress_done = string_temp.toInt(&ok,10);
         progress_done = progress_total - progress_done;
         ui.OperationProgress -> setValue (progress_done);	//set the current progressbar value 
@@ -1170,7 +1171,7 @@ void luckyBackupWindow::appendRsyncOutput()
     {
         // split the outputString to lines
         QString FilesTransferedString="",BytesTransferedString="";
-        QStringList lines = outputString.split( "\n", QString::SkipEmptyParts );
+        QStringList lines = outputString.split( "\n", Qt::SkipEmptyParts );
         foreach( QString line, lines )
         {
             if (line.contains("Number of files transferred:"))
@@ -1234,18 +1235,18 @@ void luckyBackupWindow::appendRsyncVssOutput(int size)
             if (outputString.contains("to-check"))  //we will calculate how many files have been proccessed so far
             {
                 //DoneToTotal_Ref & DoneToTotal_String hold a e.g. "17/84"
-                QStringRef DoneToTotal_Ref = outputString.midRef(outputString.indexOf("check=")+6,outputString.indexOf(")")-outputString.indexOf("check=")-6);
-                QString DoneToTotal_String = DoneToTotal_Ref.toString();
+                QString DoneToTotal_Ref = outputString.mid(outputString.indexOf("check=")+6,outputString.indexOf(")")-outputString.indexOf("check=")-6);
+                QString DoneToTotal_String = DoneToTotal_Ref;
 
                 //Total no files
-                QStringRef ref_temp = DoneToTotal_String.rightRef(DoneToTotal_String.size() - DoneToTotal_String.indexOf(SLASH) -1);
-                QString string_temp = ref_temp.toString();
+                QString ref_temp = DoneToTotal_String.right(DoneToTotal_String.size() - DoneToTotal_String.indexOf(SLASH) -1);
+                QString string_temp = ref_temp;
                 progress_total = string_temp.toInt(&ok,10);
                 ui.OperationProgress -> setRange(0,progress_total); //set the range of the progressbar to the no of files to consider
 
                 //No of files processed so far
-                ref_temp = DoneToTotal_String.leftRef(DoneToTotal_String.indexOf(SLASH));
-                string_temp = ref_temp.toString();
+                ref_temp = DoneToTotal_String.left(DoneToTotal_String.indexOf(SLASH));
+                string_temp = ref_temp;
                 progress_done = string_temp.toInt(&ok,10);
                 progress_done = progress_total - progress_done;
                 ui.OperationProgress -> setValue (progress_done);   //set the current progressbar value
@@ -1437,7 +1438,7 @@ void luckyBackupWindow::setNowDoing()
         if ( (silentMode) && (isMinimizedToTray == true) )		// if --silent is given as argument and the gui is not shown exit the app
         {
             //delay the app exit for 3 seconds
-            QTime StartSleep(0,0,0,0);
+QElapsedTimer StartSleep;
             StartSleep.start();
             int elapsedSleepMsec = 0;
 
@@ -1592,7 +1593,7 @@ void luckyBackupWindow::shutDownSystem()
     shutdownProcess -> start (shutdownCommand,shutdownArgs);
     
     //delay the app exit for 3 seconds
-    QTime StartSleep(0,0,0,0);
+QElapsedTimer StartSleep;
     StartSleep.start();
     int elapsedSleepMsec = 0;
     while (elapsedSleepMsec < 3000)

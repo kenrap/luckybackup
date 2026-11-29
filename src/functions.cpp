@@ -29,6 +29,7 @@ last modified      : 22 May 2016
 
 #include <QTextStream>
 #include <QToolBar>
+#include <QActionGroup>
 
 #include "global.h"
 #include "luckybackupwindow.h"

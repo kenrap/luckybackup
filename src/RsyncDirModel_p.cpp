@@ -29,7 +29,6 @@
 #include <QDir>
 #include <QIcon>
 #include <QPixmap>
-#include <QTextCodec>
 
 ///////////////////////////////////////////////////////////////////////////////
 // RsyncEntry
@@ -305,13 +304,12 @@ void RsyncDirListerOperation::abort()
 
 void RsyncDirListerOperation::procFinished()
 {
-    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
-    QTextStream outputStream (new QString(codec->toUnicode(d->syncProcess -> readAllStandardOutput())));
+    QTextStream outputStream (new QString(QString::fromUtf8(d->syncProcess -> readAllStandardOutput())));
     QString line;
     QList<RsyncEntry*> parentEntries;
     do {
         line =outputStream.readLine();
-        QStringList data= line.split(" ",QString::SkipEmptyParts);
+        QStringList data= line.split(" ",Qt::SkipEmptyParts);
         if (data.isEmpty())
             continue;
         bool isDir=false;
@@ -359,8 +357,7 @@ void RsyncDirListerOperation::procFinished()
 
 void RsyncDirListerOperation::procError()
 {
-    QTextCodec *codec = QTextCodec::codecForName("UTF-8");
-    d->errorMessage = codec->toUnicode(d->syncProcess -> readAllStandardError());
+    d->errorMessage = QString::fromUtf8(d->syncProcess -> readAllStandardError());
     d->executing = false;
     d->finished = true;
     d->success = false;
@@ -592,9 +589,9 @@ QIcon FileIconCache::icon(const QUrlInfo& info) const
     else
     {
         QString suffix = d->suffix(info.name());
-        QPixmap pixmap;
+        QPixmap *pixmap = nullptr;
         if(QPixmapCache::find(suffix, pixmap))
-            return QIcon(pixmap);
+            return QIcon(*pixmap);
 
         if(suffix.isEmpty())
             icon = d->iconProvider.icon(QFileIconProvider::File);
