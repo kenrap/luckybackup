@@ -49,8 +49,8 @@ namespace Global {
 QString myHome = QDir::homePath();
 QString currentUser;
 QString const appName = "luckyBackup";
-double const appVersion = 0.50;
-QString appVersionString = "0.5.0";
+double const appVersion = 0.60;
+QString appVersionString = "0.6.0";
 double const validProfileVersion = 0.21;
 double const validScheduleVersion = 0.34;
 double const validSettingsVersion = 0.3;

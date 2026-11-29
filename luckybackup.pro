@@ -12,7 +12,7 @@ lessThan(QT_MAJOR_VERSION, 4) {
 
 QMAKE_STRIP = echo
 
-VERSION = 0.5.0
+VERSION = 0.6.0
 
 target.path = /usr/bin
 TARGET = luckybackup
